@@ -234,6 +234,13 @@ def create_app():
             entry.personal_rating = value
         else:
             abort(400)
+        if not (
+            entry.is_favorite
+            or entry.is_watched
+            or entry.want_to_watch
+            or entry.personal_rating is not None
+        ):
+            db.session.delete(entry)
         db.session.commit()
         flash("فهرست شخصی به‌روز شد.", "success")
         return redirect(request.referrer or url_for("movie_detail", imdb_id=imdb_id))
