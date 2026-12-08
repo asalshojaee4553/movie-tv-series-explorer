@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block title %}خانه | پرده{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="hero-copy">
+    <p class="eyebrow"><span class="eyebrow-dot"></span> فضای شخصی تماشای شما</p>
+    <h1>داستان بعدی‌ات<br><em>اینجاست.</em></h1>
+    <p class="hero-description">فیلم و سریال پیدا کن، فهرست تماشایت را بساز و بر اساس سلیقه‌ات پیشنهاد بگیر.</p>
+    <form class="hero-search" action="{{ url_for('search') }}" method="get">
+      <span aria-hidden="true">⌕</span><input name="q" aria-label="جست‌وجوی فیلم یا سریال" placeholder="نام فیلم یا سریال را بنویس..." required><button class="button" type="submit">جست‌وجو</button>
+    </form>
+    <div class="hero-quicklinks"><a href="{{ url_for('library', kind='watchlist') }}">فهرست تماشا <span>↗</span></a><a href="{{ url_for('recommendations') }}">پیشنهادهای من <span>↗</span></a></div>
+  </div>
+  <div class="hero-art" aria-hidden="true"><div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div><div class="art-screen"><span class="screen-glow"></span><span class="screen-play">▶</span><span class="screen-label">YOUR NEXT<br>STORY</span></div><span class="art-star star-one">✦</span><span class="art-star star-two">✧</span><span class="art-caption">سینما، به انتخاب تو</span></div>
+</section>
+
+{% if demo_mode %}<div class="notice notice-info"><strong>حالت نمایشی</strong><span>برای جست‌وجوی زنده، کلید OMDb را در فایل <code>.env</code> وارد کن. فهرست نمونه برای مشاهده‌ی امکانات آماده است.</span></div>{% endif %}
+
+<section class="section-block">
+  <div class="section-heading"><div><p class="eyebrow">از کجا شروع کنیم؟</p><h2>کتابخانه‌ی تو</h2></div><a href="{{ url_for('reports') }}" class="text-link">دیدن گزارش‌ها ←</a></div>
+  <div class="dashboard-strip"><div><span>ذخیره‌شده</span><strong>{{ dashboard.stored }}</strong></div><div><span>تماشا‌شده</span><strong>{{ dashboard.watched }}</strong></div><div><span>تماشانشده</span><strong>{{ dashboard.unwatched }}</strong></div><a href="{{ url_for('reports') }}">آمار کامل <b>←</b></a></div>
+  <div class="quick-grid">
+    <a class="quick-card quick-favorites" href="{{ url_for('library', kind='favorites') }}"><span class="quick-icon">♡</span><span><strong>علاقه‌مندی‌ها</strong><small>انتخاب‌های همیشگی‌ات</small></span><b>←</b></a>
+    <a class="quick-card quick-watched" href="{{ url_for('library', kind='watched') }}"><span class="quick-icon">✓</span><span><strong>تماشا‌شده‌ها</strong><small>آنچه تا امروز دیده‌ای</small></span><b>←</b></a>
+    <a class="quick-card quick-watchlist" href="{{ url_for('library', kind='watchlist') }}"><span class="quick-icon">＋</span><span><strong>برای تماشا</strong><small>صف فیلم‌های بعدی</small></span><b>←</b></a>
+  </div>
+</section>
+
+<section class="section-block">
+  <div class="section-heading"><div><p class="eyebrow">بر اساس امتیاز IMDb</p><h2>محبوب‌های کتابخانه</h2></div><span class="section-note">مرتب‌شده از بالاترین امتیاز IMDb</span></div>
+  {% if popular %}<div class="movie-grid">{% for movie in popular %}{% include '_movie_card.html' %}{% endfor %}</div>
+  {% else %}<div class="empty-state"><span>✧</span><h3>هنوز عنوانی در کتابخانه نیست</h3><p>برای شروع جست‌وجو کن تا فیلم‌ها در فهرست قابل بررسی قرار بگیرند.</p><a class="button" href="{{ url_for('search') }}">رفتن به جست‌وجو</a></div>{% endif %}
+</section>
+{% endblock %}

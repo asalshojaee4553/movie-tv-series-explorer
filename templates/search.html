@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}جست‌وجوی فیلم و سریال | پرده{% endblock %}
+{% block content %}
+<section class="page-intro"><p class="eyebrow">کتابخانه‌ی سینما</p><h1>جست‌وجو و کشف</h1><p>عنوانی را پیدا کن و با فیلترها نتایج را محدود کن.</p></section>
+<form class="search-panel" method="get" action="{{ url_for('search') }}">
+  <label class="field field-query"><span>عنوان</span><input type="search" name="q" value="{{ query }}" placeholder="مثلاً The Matrix"></label>
+  <label class="field"><span>نوع</span><select name="type"><option value="">همه</option><option value="movie" {{ 'selected' if selected_type == 'movie' }}>فیلم</option><option value="series" {{ 'selected' if selected_type == 'series' }}>سریال</option></select></label>
+  <label class="field"><span>سال</span><input name="year" value="{{ year }}" placeholder="مثلاً 2020"></label>
+  <label class="field"><span>ژانر</span><input name="genre" value="{{ genre }}" placeholder="مثلاً Drama"></label>
+  <label class="field"><span>حداقل IMDb</span><select name="min_rating"><option value="">مهم نیست</option>{% for value in ['5','6','7','8','9'] %}<option value="{{ value }}" {{ 'selected' if min_rating == value }}>{{ value }} به بالا</option>{% endfor %}</select></label>
+  <button class="button search-submit" type="submit">اعمال فیلتر</button>
+</form>
+{% if query %}<div class="results-heading"><h2>نتایج «{{ query }}»</h2><span>{{ results|length }} عنوان</span></div>
+  {% if results %}<div class="movie-grid">{% for movie in results %}{% include '_movie_card.html' %}{% endfor %}</div>
+  {% else %}<div class="empty-state compact"><span>⌕</span><h3>نتیجه‌ای پیدا نشد</h3><p>املای عنوان یا فیلترها را تغییر بده و دوباره جست‌وجو کن.</p></div>{% endif %}
+{% else %}<div class="empty-state compact"><span>⌕</span><h3>نام فیلم یا سریال را وارد کن</h3><p>با جست‌وجوی عنوان، اطلاعات و جزئیات آن را می‌بینی.</p></div>{% endif %}
+{% endblock %}

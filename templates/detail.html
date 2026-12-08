@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}{{ movie.title }} | پرده{% endblock %}
+{% block content %}
+<div class="detail-back"><a class="text-link" href="{{ request.referrer or url_for('search') }}">← بازگشت</a></div>
+<section class="detail-layout">
+  <div class="detail-poster-wrap">{% if movie.poster %}<img class="detail-poster" src="{{ movie.poster }}" alt="پوستر {{ movie.title }}" onerror="this.classList.add('poster-broken'); this.removeAttribute('src')">{% else %}<div class="detail-poster poster-placeholder"><span>پرده</span></div>{% endif %}</div>
+  <div class="detail-content">
+    <div class="detail-kicker"><span class="media-pill">{{ 'سریال' if movie.media_type == 'series' else 'فیلم' }}</span><span>{{ movie.year or 'سال نامشخص' }}</span><span>{{ movie.runtime or 'مدت نامشخص' }}</span></div>
+    <h1>{{ movie.title }}</h1><p class="detail-genres">{{ movie.genre or 'ژانر نامشخص' }}</p>
+    <div class="detail-ratings"><div class="imdb-score"><span>★</span><div><strong>{{ movie.imdb_rating|rating }}</strong><small>امتیاز IMDb</small></div></div><span class="rating-votes">{{ '{:,}'.format(movie.imdb_votes) if movie.imdb_votes else '—' }} رأی</span></div>
+    <p class="plot">{{ movie.plot or 'خلاصه‌ای برای این عنوان ثبت نشده است.' }}</p>
+    <dl class="detail-facts"><div><dt>کارگردان</dt><dd>{{ movie.director or '—' }}</dd></div><div><dt>بازیگران</dt><dd>{{ movie.actors or '—' }}</dd></div><div><dt>تاریخ انتشار</dt><dd>{{ movie.released or '—' }}</dd></div><div><dt>کشور</dt><dd>{{ movie.country or '—' }}</dd></div><div><dt>زبان</dt><dd>{{ movie.language or '—' }}</dd></div><div><dt>جوایز</dt><dd>{{ movie.awards or '—' }}</dd></div></dl>
+    <div class="detail-actions">
+      {% set favorite_value = 0 if entry and entry.is_favorite else 1 %}
+      <form method="post" action="{{ url_for('update_library', imdb_id=movie.imdb_id) }}"><input type="hidden" name="field" value="favorite"><input type="hidden" name="value" value="{{ favorite_value }}"><button class="button {{ 'button-soft' if entry and entry.is_favorite else 'button-outline' }}" type="submit">{{ '♥ در علاقه‌مندی‌ها' if entry and entry.is_favorite else '♡ افزودن به علاقه‌مندی‌ها' }}</button>{% include '_movie_hidden_fields.html' %}</form>
+      {% set watched_value = 0 if entry and entry.is_watched else 1 %}
+      <form method="post" action="{{ url_for('update_library', imdb_id=movie.imdb_id) }}"><input type="hidden" name="field" value="watched"><input type="hidden" name="value" value="{{ watched_value }}"><button class="button button-outline" type="submit">{{ '✓ تماشا شده' if entry and entry.is_watched else 'ثبت به‌عنوان تماشا‌شده' }}</button>{% include '_movie_hidden_fields.html' %}</form>
+      {% set list_value = 0 if entry and entry.want_to_watch else 1 %}
+      <form method="post" action="{{ url_for('update_library', imdb_id=movie.imdb_id) }}"><input type="hidden" name="field" value="watchlist"><input type="hidden" name="value" value="{{ list_value }}"><button class="button button-outline" type="submit">{{ '− حذف از فهرست تماشا' if entry and entry.want_to_watch else '+ افزودن به فهرست تماشا' }}</button>{% include '_movie_hidden_fields.html' %}</form>
+    </div>
+    <form class="personal-rating" method="post" action="{{ url_for('update_library', imdb_id=movie.imdb_id) }}"><input type="hidden" name="field" value="rating"><label for="personal-rating">امتیاز شخصی تو</label><input id="personal-rating" name="personal_rating" type="number" min="0" max="10" step="0.5" value="{{ entry.personal_rating if entry and entry.personal_rating is not none else '' }}" placeholder="از ۱۰" required><button class="button button-small" type="submit">ذخیره‌ی امتیاز</button>{% include '_movie_hidden_fields.html' %}</form>
+  </div>
+</section>
+{% endblock %}

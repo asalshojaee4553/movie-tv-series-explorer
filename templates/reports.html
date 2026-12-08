@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}گزارش‌ها و آمار | پرده{% endblock %}
+{% block content %}
+<section class="page-intro"><p class="eyebrow">نمای کلی کتابخانه</p><h1>آمار و گزارش‌ها</h1><p>وضعیت فهرست‌ها و الگوی تماشایت را مرور کن.</p></section>
+<section class="stats-grid">
+  <article class="stat-card"><span class="stat-icon">▣</span><span class="stat-label">عنوان‌های ذخیره‌شده</span><strong>{{ stored_count }}</strong><small>فیلم و سریال در فهرست‌های شخصی</small></article>
+  <article class="stat-card"><span class="stat-icon stat-green">✓</span><span class="stat-label">تماشا‌شده</span><strong>{{ watched_count }}</strong><small>عنوان ثبت‌شده به‌عنوان تماشا‌شده</small></article>
+  <article class="stat-card"><span class="stat-icon stat-amber">◷</span><span class="stat-label">تماشانشده</span><strong>{{ unwatched_count }}</strong><small>عنوان ذخیره‌شده که هنوز تماشا نشده</small></article>
+  <article class="stat-card"><span class="stat-icon stat-pink">★</span><span class="stat-label">میانگین امتیاز علاقه‌مندی‌ها</span><strong>{{ average_favorite_rating|rating if average_favorite_rating is not none else '—' }}</strong><small>میانگین امتیاز شخصی ثبت‌شده از ۱۰</small></article>
+</section>
+<section class="charts-grid">
+  <article class="chart-panel"><div class="chart-heading"><div><p class="eyebrow">ترکیب کتابخانه</p><h2>توزیع ژانرها</h2></div><span>بر اساس عنوان‌های ذخیره‌شده</span></div><div class="chart-wrap"><canvas id="genre-chart" aria-label="نمودار توزیع ژانرها"></canvas><div id="genre-legend" class="chart-legend"></div></div>{% if not genre_labels %}<p class="chart-empty">با افزودن عنوان‌ها، نمودار ژانرها ساخته می‌شود.</p>{% endif %}</article>
+  <article class="chart-panel"><div class="chart-heading"><div><p class="eyebrow">روند تماشا</p><h2>تماشا در گذر زمان</h2></div><span>تعداد در هر ماه</span></div><div class="chart-wrap chart-wrap-wide"><canvas id="watch-chart" aria-label="نمودار تماشای ماهانه"></canvas></div>{% if not month_labels %}<p class="chart-empty">پس از ثبت عنوان تماشا‌شده، روند ماهانه نمایش داده می‌شود.</p>{% endif %}</article>
+</section>
+{% endblock %}
+{% block scripts %}<script>
+  window.reportData = {genreLabels: {{ genre_labels|tojson }}, genreValues: {{ genre_values|tojson }}, monthLabels: {{ month_labels|tojson }}, monthValues: {{ month_values|tojson }}};
+</script>{% endblock %}

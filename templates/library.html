@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }} | پرده{% endblock %}
+{% block content %}
+<section class="page-intro library-intro"><div><p class="eyebrow">کتابخانه‌ی شخصی</p><h1>{{ title }}</h1><p>فهرستت را جست‌وجو و بر اساس معیار دلخواه مرتب کن.</p></div>
+  <form class="sort-control library-tools" method="get"><label class="library-search"><span>جست‌وجو در فهرست</span><input type="search" name="q" value="{{ query }}" placeholder="عنوان فیلم یا سریال"></label><label class="library-sort"><span>مرتب‌سازی</span><select id="sort" name="sort"><option value="title" {{ 'selected' if sort == 'title' }}>عنوان</option><option value="year" {{ 'selected' if sort == 'year' }}>سال انتشار</option><option value="imdb" {{ 'selected' if sort == 'imdb' }}>امتیاز IMDb</option><option value="personal" {{ 'selected' if sort == 'personal' }}>امتیاز شخصی</option></select></label><button class="button button-small" type="submit">اعمال</button></form>
+</section>
+<nav class="library-tabs"><a class="{{ 'active' if kind == 'favorites' }}" href="{{ url_for('library', kind='favorites') }}">♡ علاقه‌مندی‌ها</a><a class="{{ 'active' if kind == 'watched' }}" href="{{ url_for('library', kind='watched') }}">✓ تماشا‌شده</a><a class="{{ 'active' if kind == 'watchlist' }}" href="{{ url_for('library', kind='watchlist') }}">＋ قصد تماشا</a></nav>
+{% if entries %}<div class="movie-grid">{% for entry in entries %}{% set movie = entry.movie %}{% include '_movie_card.html' %}{% endfor %}</div>
+{% else %}<div class="empty-state"><span>✧</span><h3>این فهرست هنوز خالی است</h3><p>از صفحه‌ی جزئیات فیلم یا سریال، آن را به این فهرست اضافه کن.</p><a class="button" href="{{ url_for('search') }}">جست‌وجوی عنوان</a></div>{% endif %}
+{% endblock %}
