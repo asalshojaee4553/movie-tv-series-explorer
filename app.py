@@ -94,6 +94,17 @@ def _movie_as_dict(movie):
     }
 
 
+def _active_user_entries():
+    return UserMovie.query.filter(
+        db.or_(
+            UserMovie.is_favorite.is_(True),
+            UserMovie.is_watched.is_(True),
+            UserMovie.want_to_watch.is_(True),
+            UserMovie.personal_rating.isnot(None),
+        )
+    ).all()
+
+
 def _seed_catalog():
     if Movie.query.count():
         return
@@ -148,7 +159,7 @@ def create_app():
     @app.route("/")
     def index():
         popular = [_movie_as_dict(movie) for movie in Movie.query.filter(Movie.imdb_rating.isnot(None)).order_by(Movie.imdb_rating.desc(), Movie.title.asc()).limit(8).all()]
-        entries = UserMovie.query.all()
+        entries = _active_user_entries()
         dashboard = {
             "stored": len(entries),
             "watched": sum(1 for entry in entries if entry.is_watched),
@@ -286,14 +297,14 @@ def create_app():
             ranked.sort(key=lambda item: (-(item[0].imdb_rating or 0), -item[1], item[0].title.casefold()))
         elif sort == "year":
             ranked.sort(key=lambda item: (-(int((item[0].year or "0")[:4]) if (item[0].year or "")[:4].isdigit() else 0), -item[1], item[0].title.casefold()))
-        saved_ids = {entry.imdb_id for entry in UserMovie.query.all()}
+        saved_ids = {entry.imdb_id for entry in _active_user_entries()}
         ranked = [item for item in ranked if item[0].imdb_id not in saved_ids]
         catalog = Movie.query.order_by(Movie.title.asc()).all()
         return render_template("recommendations.html", ranked=ranked, catalog=catalog, selected_movie=selected_movie, similar_id=similar_id, sort=sort, heading=heading)
 
     @app.route("/reports")
     def reports():
-        entries = UserMovie.query.join(Movie).all()
+        entries = _active_user_entries()
         stored_count = len(entries)
         watched_count = sum(1 for entry in entries if entry.is_watched)
         unwatched_count = stored_count - watched_count
