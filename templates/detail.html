@@ -3,7 +3,7 @@
 {% block content %}
 <div class="detail-back"><a class="text-link" href="{{ request.referrer or url_for('search') }}">← بازگشت</a></div>
 <section class="detail-layout">
-  <div class="detail-poster-wrap">{% if movie.poster %}<img class="detail-poster" src="{{ movie.poster }}" alt="پوستر {{ movie.title }}" onerror="this.classList.add('poster-broken'); this.removeAttribute('src')">{% else %}<div class="detail-poster poster-placeholder"><span>پرده</span></div>{% endif %}</div>
+  <div class="detail-poster-wrap">{% if movie.poster %}<img class="detail-poster" src="{{ movie.poster }}" alt="پوستر {{ movie.title }}" onerror="this.classList.add('poster-broken'); this.removeAttribute('src'); this.nextElementSibling.hidden = false"><div class="detail-poster poster-placeholder" role="img" aria-label="پوستر جایگزین {{ movie.title }}" hidden><span>پرده</span><small>{{ movie.media_type|default('movie')|upper }}</small><strong class="poster-placeholder-title">{{ movie.title }}</strong></div>{% else %}<div class="detail-poster poster-placeholder" role="img" aria-label="پوستر {{ movie.title }}"><span>پرده</span><small>{{ movie.media_type|default('movie')|upper }}</small><strong class="poster-placeholder-title">{{ movie.title }}</strong></div>{% endif %}</div>
   <div class="detail-content">
     <div class="detail-kicker"><span class="media-pill">{{ 'سریال' if movie.media_type == 'series' else 'فیلم' }}</span><span>{{ movie.year or 'سال نامشخص' }}</span><span>{{ movie.runtime or 'مدت نامشخص' }}</span></div>
     <h1>{{ movie.title }}</h1><p class="detail-genres">{{ movie.genre or 'ژانر نامشخص' }}</p>

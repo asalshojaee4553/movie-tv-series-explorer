@@ -1,7 +1,8 @@
 <article class="movie-card">
   <a class="poster-link" href="{{ url_for('movie_detail', imdb_id=movie.imdb_id) }}" aria-label="جزئیات {{ movie.title }}">
-    {% if movie.poster %}<img class="poster" src="{{ movie.poster }}" alt="پوستر {{ movie.title }}" loading="lazy" onerror="this.classList.add('poster-broken'); this.removeAttribute('src')">
-    {% else %}<div class="poster poster-placeholder"><span>پرده</span><small>{{ movie.media_type|default('movie')|upper }}</small></div>{% endif %}
+    {% if movie.poster %}<img class="poster" src="{{ movie.poster }}" alt="پوستر {{ movie.title }}" loading="lazy" onerror="this.classList.add('poster-broken'); this.removeAttribute('src'); this.nextElementSibling.hidden = false">
+    <div class="poster poster-placeholder" role="img" aria-label="پوستر جایگزین {{ movie.title }}" hidden><span>پرده</span><small>{{ movie.media_type|default('movie')|upper }}</small><strong class="poster-placeholder-title">{{ movie.title }}</strong></div>
+    {% else %}<div class="poster poster-placeholder" role="img" aria-label="پوستر {{ movie.title }}"><span>پرده</span><small>{{ movie.media_type|default('movie')|upper }}</small><strong class="poster-placeholder-title">{{ movie.title }}</strong></div>{% endif %}
     {% if movie.imdb_rating is not none %}<span class="rating-badge">★ {{ movie.imdb_rating|rating }}</span>{% endif %}
   </a>
   <div class="movie-card-body">
