@@ -177,14 +177,66 @@ def create_app():
 
     @app.route("/")
     def index():
-        popular = [_movie_as_dict(movie) for movie in Movie.query.filter(Movie.imdb_rating.isnot(None)).order_by(Movie.imdb_rating.desc(), Movie.title.asc()).limit(8).all()]
+        title_filter = request.args.get("title", "").strip()
+        media_type = request.args.get("type", "")
+        year_filter = request.args.get("year", "").strip()
+        genre_filter = request.args.get("genre", "").strip()
+        min_rating = _number(request.args.get("min_rating"))
+        try:
+            page = max(1, int(request.args.get("page", "1")))
+        except (TypeError, ValueError):
+            page = 1
+
+        catalog_query = Movie.query.filter(Movie.imdb_rating.isnot(None))
+        if title_filter:
+            catalog_query = catalog_query.filter(Movie.title.ilike(f"%{title_filter}%"))
+        if media_type in {"movie", "series"}:
+            catalog_query = catalog_query.filter(Movie.media_type == media_type)
+        if year_filter:
+            catalog_query = catalog_query.filter(Movie.year.ilike(f"%{year_filter}%"))
+        if genre_filter:
+            catalog_query = catalog_query.filter(Movie.genre.ilike(f"%{genre_filter}%"))
+        if min_rating is not None:
+            catalog_query = catalog_query.filter(Movie.imdb_rating >= min_rating)
+
+        catalog_total = catalog_query.count()
+        page_size = 24
+        total_pages = max(1, (catalog_total + page_size - 1) // page_size)
+        page = min(page, total_pages)
+        popular = [
+            _movie_as_dict(movie)
+            for movie in catalog_query.order_by(Movie.imdb_rating.desc(), Movie.title.asc())
+            .offset((page - 1) * page_size)
+            .limit(page_size)
+            .all()
+        ]
+        genre_options = sorted({
+            part.strip()
+            for genre in db.session.query(Movie.genre).filter(Movie.genre.isnot(None)).all()
+            for part in genre[0].split(",")
+            if part.strip()
+        }, key=str.casefold)
         entries = _active_user_entries()
         dashboard = {
             "stored": len(entries),
             "watched": sum(1 for entry in entries if entry.is_watched),
             "unwatched": sum(1 for entry in entries if not entry.is_watched),
         }
-        return render_template("index.html", popular=popular, demo_mode=not bool(_api_key()), dashboard=dashboard)
+        return render_template(
+            "index.html",
+            popular=popular,
+            demo_mode=not bool(_api_key()),
+            dashboard=dashboard,
+            title_filter=title_filter,
+            selected_type=media_type,
+            year_filter=year_filter,
+            selected_genre=genre_filter,
+            min_rating=request.args.get("min_rating", ""),
+            genre_options=genre_options,
+            catalog_total=catalog_total,
+            page=page,
+            total_pages=total_pages,
+        )
 
     @app.route("/search")
     def search():
