@@ -24,6 +24,20 @@ DEMO_MOVIES = [
     {"imdbID": "tt0108778", "Title": "Friends", "Year": "1994–2004", "Type": "series", "Genre": "Comedy, Romance", "Plot": "Follows the personal and professional lives of six friends living in Manhattan.", "Poster": "https://m.media-amazon.com/images/M/MV5BOTU2YmM3MTAtMzE2Ny00YzVmLWI5YzItNGFkMzY4OWQzYjNlXkEyXkFqcGc@._V1_SX300.jpg", "imdbRating": "8.9", "imdbVotes": "1,200,000", "Released": "22 Sep 1994", "Runtime": "22 min", "Director": "David Crane, Marta Kauffman", "Actors": "Jennifer Aniston, Courteney Cox", "Language": "English", "Country": "United States", "Awards": "6 Emmy wins", "is_demo": True},
 ]
 
+# The old Amazon-hosted URLs in the sample catalog have expired. Keep these
+# sample posters independent from an OMDb key so the demo has visible artwork.
+DEMO_POSTERS = {
+    "tt0068646": "https://www.originalfilmart.com/cdn/shop/products/the_godfather_1972_30x40_original_film_art_1600x.jpg?v=1608248462",
+    "tt0111161": "https://images.moviebuff.com/a90eab3c-e180-4378-bed9-0896d65b76ff?w=1000",
+    "tt0468569": "https://filmartgallery.com/cdn/shop/files/The-Dark-Knight-Vintage-Movie-Poster-Original-1-Sheet-27x41_6285163a-8669-42bc-92ec-ad07f8a4ebea.jpg?v=1715828649",
+    "tt0133093": "https://images.squarespace-cdn.com/content/v1/5ef39ba2909bf936034233da/1593037171146-7C6NKU2VV4QK6TS3CBUO/TheMatrix.jpg",
+    "tt0109830": "https://image.tmdb.org/t/p/original/fI0CRxxyui5iZMcSCr0rwhAnMfP.jpg",
+    "tt0903747": "https://image.tmdb.org/t/p/original/m9qXTc8EEKkd2mb3QUajlKGr6YQ.jpg",
+    "tt0944947": "https://web.static.nowtv.com/images/NOWTV_2026/Design_Assets/Ents%20%26%20Max/Bespoke%20pages/SEO%20Poster/GameOfThrones_poster.jpg?downsize=3840%3A%2A&output-format=webp&output-quality=75",
+    "tt2861424": "https://image.tmdb.org/t/p/original/fByeadDMilLBOmhs3WkpSSaFWXN.jpg",
+    "tt0108778": "https://image.tmdb.org/t/p/original/2koX1xLkpTQM4IZebYvKysFW1Nh.jpg",
+}
+
 
 def _number(value):
     try:
@@ -106,10 +120,15 @@ def _active_user_entries():
 
 
 def _seed_catalog():
-    if Movie.query.count():
-        return
-    for payload in DEMO_MOVIES:
-        db.session.add(Movie(**_movie_values(payload)))
+    if not Movie.query.count():
+        for payload in DEMO_MOVIES:
+            db.session.add(Movie(**_movie_values(payload)))
+    # Existing local databases were seeded with expired Amazon image URLs.
+    # Refresh only the poster field for these sample records; preserve user data.
+    for imdb_id, poster_url in DEMO_POSTERS.items():
+        movie = Movie.query.filter_by(imdb_id=imdb_id, is_demo=True).first()
+        if movie and movie.poster != poster_url:
+            movie.poster = poster_url
     db.session.commit()
 
 
@@ -363,3 +382,4 @@ app = create_app()
 
 if __name__ == "__main__":
     app.run(debug=os.getenv("FLASK_DEBUG", "0") == "1")
+
