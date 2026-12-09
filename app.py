@@ -174,6 +174,8 @@ def create_app():
         year_filter = request.args.get("year", "").strip()
         genre_filter = request.args.get("genre", "").strip().casefold()
         min_rating = _number(request.args.get("min_rating"))
+        selected_type = media_type if media_type in {"movie", "series"} else ""
+        filter_active = bool(selected_type or year_filter or genre_filter or min_rating is not None)
         results = []
         if query:
             if _api_key():
@@ -185,16 +187,23 @@ def create_app():
                     flash(f"{exc} نتایج محلی نمایش داده می‌شوند.", "warning")
             if not results:
                 local = Movie.query.filter(Movie.title.ilike(f"%{query}%"))
-                if media_type in {"movie", "series"}:
-                    local = local.filter(Movie.media_type == media_type)
+                if selected_type:
+                    local = local.filter(Movie.media_type == selected_type)
                 results = [_movie_as_dict(movie) for movie in local.order_by(Movie.imdb_rating.desc()).limit(30).all()]
+        elif filter_active:
+            local = Movie.query
+            if selected_type:
+                local = local.filter(Movie.media_type == selected_type)
+            results = [_movie_as_dict(movie) for movie in local.order_by(Movie.imdb_rating.desc(), Movie.title.asc()).all()]
+        if selected_type:
+            results = [movie for movie in results if movie.get("media_type") == selected_type]
         if year_filter:
             results = [movie for movie in results if year_filter.casefold() in str(movie.get("year", "")).casefold()]
         if genre_filter:
             results = [movie for movie in results if genre_filter in str(movie.get("genre", "")).casefold()]
         if min_rating is not None:
             results = [movie for movie in results if movie.get("imdb_rating") is not None and movie["imdb_rating"] >= min_rating]
-        return render_template("search.html", results=results, query=query, selected_type=media_type, year=year_filter, genre=genre_filter, min_rating=request.args.get("min_rating", ""))
+        return render_template("search.html", results=results, query=query, search_active=bool(query or filter_active), selected_type=media_type, year=year_filter, genre=genre_filter, min_rating=request.args.get("min_rating", ""))
 
     @app.route("/movie/<imdb_id>")
     def movie_detail(imdb_id):
