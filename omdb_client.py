@@ -51,4 +51,3 @@ def search_titles(api_key, title, media_type="", page=1):
 
 def get_title(api_key, imdb_id):
     return request_omdb(api_key, i=imdb_id, plot="full")
-
