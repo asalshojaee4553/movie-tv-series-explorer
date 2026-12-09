@@ -146,6 +146,8 @@ input::placeholder { color: #6f7586; }
 .results-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 29px 0 15px; }
 .results-heading h2 { margin: 0; font-size: 18px; }
 .results-heading span { color: var(--muted); font-size: 11px; }
+.pagination { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 28px 0; color: var(--muted); }
+.pagination .button { min-height: 40px; }
 .empty-state { display: flex; align-items: center; flex-direction: column; justify-content: center; min-height: 270px; margin-top: 22px; padding: 28px; text-align: center; border: 1px dashed rgba(182,156,255,.2); border-radius: var(--radius); background: rgba(23,27,40,.65); }
 .empty-state.compact { min-height: 225px; }
 .empty-state > span { color: var(--purple); font-size: 31px; }
@@ -289,3 +291,4 @@ input::placeholder { color: #6f7586; }
   .hero-search { gap: 6px; }
   .hero-search .button { padding: 8px 10px; font-size: 10px; }
 }
+
