@@ -193,13 +193,23 @@ def create_app():
         year_filter = request.args.get("year", "").strip()
         genre_filter = request.args.get("genre", "").strip().casefold()
         min_rating = _number(request.args.get("min_rating"))
+        try:
+            page = max(1, min(100, int(request.args.get("page", "1"))))
+        except (TypeError, ValueError):
+            page = 1
         selected_type = media_type if media_type in {"movie", "series"} else ""
         filter_active = bool(selected_type or year_filter or genre_filter or min_rating is not None)
         results = []
+        total_results = 0
+        api_pagination = False
         if query:
             if _api_key():
                 try:
-                    results = _enrich_search_results(search_titles(_api_key(), query, media_type))
+                    payload = search_titles(_api_key(), query, media_type, page=page)
+                    api_results = payload.get("Search", [])
+                    total_results = int(_number(payload.get("totalResults")) or len(api_results))
+                    results = _enrich_search_results(api_results)
+                    api_pagination = bool(api_results)
                     if not results:
                         flash("برای این عبارت نتیجه‌ای از OMDb دریافت نشد.", "info")
                 except OmdbError as exc:
@@ -209,6 +219,7 @@ def create_app():
                 if selected_type:
                     local = local.filter(Movie.media_type == selected_type)
                 results = [_movie_as_dict(movie) for movie in local.order_by(Movie.imdb_rating.desc()).limit(30).all()]
+                api_pagination = False
         elif filter_active:
             local = Movie.query
             if selected_type:
@@ -222,7 +233,24 @@ def create_app():
             results = [movie for movie in results if genre_filter in str(movie.get("genre", "")).casefold()]
         if min_rating is not None:
             results = [movie for movie in results if movie.get("imdb_rating") is not None and movie["imdb_rating"] >= min_rating]
-        return render_template("search.html", results=results, query=query, search_active=bool(query or filter_active), selected_type=media_type, year=year_filter, genre=genre_filter, min_rating=request.args.get("min_rating", ""))
+        if not api_pagination or year_filter or genre_filter or min_rating is not None:
+            total_results = len(results)
+        total_pages = max(1, (total_results + 9) // 10)
+        api_pagination = api_pagination and total_pages > 1 and not (year_filter or genre_filter or min_rating is not None)
+        return render_template(
+            "search.html",
+            results=results,
+            query=query,
+            search_active=bool(query or filter_active),
+            selected_type=media_type,
+            year=year_filter,
+            genre=genre_filter,
+            min_rating=request.args.get("min_rating", ""),
+            page=page,
+            total_pages=total_pages,
+            total_results=total_results,
+            api_pagination=api_pagination,
+        )
 
     @app.route("/movie/<imdb_id>")
     def movie_detail(imdb_id):
