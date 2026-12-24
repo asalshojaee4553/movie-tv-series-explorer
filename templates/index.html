@@ -14,7 +14,7 @@
   <div class="hero-art" aria-hidden="true"><div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div><div class="art-screen"><span class="screen-glow"></span><span class="screen-play">▶</span><span class="screen-label">YOUR NEXT<br>STORY</span></div><span class="art-star star-one">✦</span><span class="art-star star-two">✧</span><span class="art-caption">سینما، به انتخاب تو</span></div>
 </section>
 
-{% if demo_mode %}<div class="notice notice-info"><strong>حالت نمایشی</strong><span>برای جست‌وجوی زنده، کلید OMDb را در فایل <code>.env</code> وارد کن. فهرست نمونه برای مشاهده‌ی امکانات آماده است.</span></div>{% endif %}
+{% if demo_mode %}<div class="notice notice-info"><strong>حالت نمایشی</strong><span>برای جست‌وجوی زنده، کلید OMDb را در فایل <code>.env</code> وارد کن. فهرست نمونه برای مشاهده‌ی امکانات آماده است.</span></div>{% else %}<div class="notice notice-success"><strong>اتصال به OMDb فعال است</strong><span>جست‌وجوی زنده‌ی فیلم و سریال آماده است.</span></div>{% endif %}
 
 <section class="section-block">
   <div class="section-heading"><div><p class="eyebrow">از کجا شروع کنیم؟</p><h2>کتابخانه‌ی تو</h2></div><a href="{{ url_for('reports') }}" class="text-link">دیدن گزارش‌ها ←</a></div>
