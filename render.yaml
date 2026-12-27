@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: pardeh-movie-explorer
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app
+    envVars:
+      - key: OMDB_API_KEY
+        sync: false
+      - key: FLASK_SECRET_KEY
+        generateValue: true
