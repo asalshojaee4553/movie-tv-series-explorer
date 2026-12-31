@@ -1,4 +1,5 @@
 import os
+import shutil
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime
 from pathlib import Path
@@ -165,6 +166,9 @@ def create_app():
         SQLALCHEMY_TRACK_MODIFICATIONS=False,
     )
     Path(app.instance_path).mkdir(parents=True, exist_ok=True)
+    local_db = Path(app.instance_path) / "movie_explorer.db"
+    if "DATABASE_URL" not in os.environ and not local_db.exists():
+        shutil.copyfile(Path(app.root_path) / "data/catalog.db", local_db)
     db.init_app(app)
 
     with app.app_context():
