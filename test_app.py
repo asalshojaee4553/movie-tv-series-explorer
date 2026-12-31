@@ -86,3 +86,32 @@ class ExplorerTests(unittest.TestCase):
         self.assertIn(b"storedCount: 1", page.data)
         self.assertIn(b"genreValues: [1, 1]", page.data)
         self.assertIn(b"monthValues: [0, 0, 0, 0, 0, 0]", page.data)
+
+    def test_genre_weights_and_jaccard(self):
+        from recommendation import recommend_by_favorites, recommend_similar
+        from models import Movie
+        a = Movie(imdb_id="a", title="A", genre="Drama, Crime")
+        b = Movie(imdb_id="b", title="B", genre="drama")
+        c = Movie(imdb_id="c", title="C", genre="Crime, Action")
+        self.assertEqual(recommend_by_favorites([c, b], [a, b]),
+                         [(b, 2/3, ["drama"]), (c, 1/3, ["crime"])])
+        self.assertEqual(recommend_similar([a, b, c], a),
+                         [(b, 1/2, ["drama"]), (c, 1/3, ["crime"])])
+        self.assertEqual(recommend_by_favorites([a], []), [])
+
+    def test_recommendation_sort_and_saved_exclusion(self):
+        from flask import template_rendered
+        self.client.post("/library/tt0068646/update", data=dict(field="favorite", value="1"))
+        contexts = []
+
+        def capture(sender, context, **kwargs):
+            contexts.append(context)
+
+        with template_rendered.connected_to(capture, self.client.application):
+            for order in ("rating", "year"):
+                self.client.get("/recommendations?sort=" + order)
+                movies = [item[0] for item in contexts[-1]["ranked"]]
+                self.assertGreater(len(movies), 1)
+                self.assertNotIn("tt0068646", [movie.imdb_id for movie in movies])
+                values = [m.imdb_rating if order == "rating" else m.year[:4] for m in movies]
+                self.assertEqual(values, sorted(values, reverse=True))

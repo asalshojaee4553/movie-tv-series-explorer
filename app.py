@@ -411,7 +411,7 @@ def create_app():
             ranked.sort(key=lambda item: (-(int((item[0].year or "0")[:4]) if (item[0].year or "")[:4].isdigit() else 0), -item[1], item[0].title.casefold()))
         saved_ids = {entry.imdb_id for entry in _active_user_entries()}
         ranked = [item for item in ranked if item[0].imdb_id not in saved_ids]
-        catalog = Movie.query.order_by(Movie.title.asc()).all()
+        catalog = candidates
         return render_template("recommendations.html", ranked=ranked, catalog=catalog, selected_movie=selected_movie, similar_id=similar_id, sort=sort, heading=heading)
 
     @app.route("/reports")

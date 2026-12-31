@@ -10,11 +10,12 @@ def recommend_by_favorites(candidates, favorite_movies):
 
     Genre weights are counted across favorites. A candidate score is the share
     of its genres that match the weighted preference profile (0 to 1).
-    Runtime: O(F + C * G + C log C), including ranking the candidates.
+    Runtime for bounded genre lists: O((F + C) * G + C log C), including ranking the candidates.
     """
     weights = Counter()
     for movie in favorite_movies:
         weights.update(parse_genres(movie.genre))
+    total_weight = sum(weights.values())
     if not weights:
         return []
 
@@ -23,10 +24,10 @@ def recommend_by_favorites(candidates, favorite_movies):
         genres = parse_genres(movie.genre)
         if not genres:
             continue
-        matched = genres & set(weights)
+        matched = {genre for genre in genres if genre in weights}
         if not matched:
             continue
-        score = sum(weights[genre] for genre in matched) / max(1, sum(weights.values()))
+        score = sum(weights[genre] for genre in matched) / total_weight
         ranked.append((movie, score, sorted(matched)))
     ranked.sort(key=lambda item: (-item[1], -(item[0].imdb_rating or 0), item[0].title.casefold()))
     return ranked
@@ -35,7 +36,7 @@ def recommend_by_favorites(candidates, favorite_movies):
 def recommend_similar(candidates, selected_movie):
     """Rank catalog candidates by genre Jaccard similarity to a selected title.
 
-    Runtime: O(C * G + C log C), including ranking the candidates.
+    Runtime for bounded genre lists: O(C * G + C log C), including ranking the candidates.
     """
     selected_genres = parse_genres(selected_movie.genre)
     if not selected_genres:
