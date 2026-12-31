@@ -8,3 +8,5 @@ instance/*.db-journal
 instance/
 .env.*
 !.env.example
+
+runtime/
