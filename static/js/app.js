@@ -31,12 +31,12 @@
     });
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillStyle = "#f4f3f7";
+    ctx.fillStyle = "#243348";
     ctx.font = "700 24px Vazirmatn, sans-serif";
-    ctx.fillText(String(total), width / 2, height / 2 - 5);
-    ctx.fillStyle = "#a5a9b8";
+    ctx.fillText(String(window.reportData.storedCount), width / 2, height / 2 - 5);
+    ctx.fillStyle = "#48556a";
     ctx.font = "10px Vazirmatn, sans-serif";
-    ctx.fillText("عنوان", width / 2, height / 2 + 16);
+    ctx.fillText("ذخیره‌شده", width / 2, height / 2 + 16);
 
     const legend = document.getElementById("genre-legend");
     if (legend) {
@@ -73,11 +73,11 @@
       ctx.fill();
       ctx.textAlign = "center";
       ctx.textBaseline = "top";
-      ctx.fillStyle = "#a5a9b8";
+      ctx.fillStyle = "#48556a";
       ctx.font = "9px Vazirmatn, sans-serif";
       ctx.fillText(label, x + barWidth / 2, height - pad.bottom + 10, barWidth + gap);
       ctx.textBaseline = "bottom";
-      ctx.fillStyle = "#f4f3f7";
+      ctx.fillStyle = "#243348";
       ctx.font = "10px Vazirmatn, sans-serif";
       ctx.fillText(String(values[index]), x + barWidth / 2, y - 4);
     });

@@ -79,3 +79,10 @@ class ExplorerTests(unittest.TestCase):
         page = self.client.get("/search?type=movie&year=1972&genre=Drama&min_rating=9")
         self.assertIn(b"The Godfather", page.data)
         self.assertNotIn(b"Breaking Bad", page.data)
+
+    def test_multi_genre_report(self):
+        self.client.post("/library/tt0068646/update", data=dict(field="favorite", value="1"))
+        page = self.client.get("/reports")
+        self.assertIn(b"storedCount: 1", page.data)
+        self.assertIn(b"genreValues: [1, 1]", page.data)
+        self.assertIn(b"monthValues: [0, 0, 0, 0, 0, 0]", page.data)
