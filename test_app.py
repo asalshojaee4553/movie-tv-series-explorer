@@ -41,3 +41,41 @@ class ExplorerTests(unittest.TestCase):
         report = fresh.get("/reports").data
         self.assertIn(b"<strong>8.5</strong>", report)
         self.assertEqual(report.count(b"<strong>1</strong>"), 2)
+
+    @patch.dict(os.environ, OMDB_API_KEY="test")
+    @patch("omdb_client.requests.get")
+    def test_filtered_second_page(self, request):
+        from unittest.mock import Mock
+        from html.parser import HTMLParser
+
+        class Links(HTMLParser):
+            next_url = None
+
+            def handle_starttag(self, tag, attrs):
+                url = dict(attrs).get("href", "")
+                if tag == "a" and "page=2" in url:
+                    self.next_url = url
+
+        def respond(url, params, timeout):
+            if "s" in params:
+                data = {"totalResults": "11", "Search": [{"imdbID": "tt" + str(params["page"])}]}
+            else:
+                second = params["i"] == "tt2"
+                data = dict(imdbID=params["i"], Title="Target" if second else "First",
+                            Genre="Drama" if second else "Comedy", Year="2020", imdbRating="9", Type="movie")
+            return Mock(status_code=200, ok=True, json=lambda: data)
+
+        request.side_effect = respond
+        first = self.client.get("/search?q=Test&type=movie&genre=Drama&year=2020&min_rating=8")
+        self.assertNotIn(b"First", first.data)
+        links = Links()
+        links.feed(first.text)
+        self.assertIsNotNone(links.next_url)
+        for part in ("genre=drama", "year=2020", "min_rating=8", "type=movie", "q=Test"):
+            self.assertIn(part, links.next_url)
+        self.assertIn(b"Target", self.client.get(links.next_url).data)
+
+    def test_local_filters(self):
+        page = self.client.get("/search?type=movie&year=1972&genre=Drama&min_rating=9")
+        self.assertIn(b"The Godfather", page.data)
+        self.assertNotIn(b"Breaking Bad", page.data)

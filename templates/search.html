@@ -10,13 +10,13 @@
   <label class="field"><span>حداقل IMDb</span><select name="min_rating"><option value="">مهم نیست</option>{% for value in ['5','6','7','8','9'] %}<option value="{{ value }}" {{ 'selected' if min_rating == value }}>{{ value }} به بالا</option>{% endfor %}</select></label>
   <button class="button search-submit" type="submit">اعمال فیلتر</button>
 </form>
-{% if search_active %}<div class="results-heading"><h2>{% if query %}نتایج «{{ query }}»{% else %}نتایج فیلترها در کاتالوگ{% endif %}</h2><span>{% if api_pagination %}{{ results|length }} از {{ total_results }} عنوان{% else %}{{ results|length }} عنوان{% endif %}</span></div>
+{% if search_active %}<div class="results-heading"><h2>{% if query %}نتایج «{{ query }}»{% else %}نتایج فیلترها در کاتالوگ{% endif %}</h2><span>{% if api_pagination %}{{ results|length }} عنوان در این صفحه · {{ total_results }} پیش از فیلترهای محلی{% else %}{{ results|length }} عنوان{% endif %}</span></div>
   {% if results %}<div class="movie-grid">{% for movie in results %}{% include '_movie_card.html' %}{% endfor %}</div>
-  {% else %}<div class="empty-state compact"><span>⌕</span><h3>نتیجه‌ای پیدا نشد</h3><p>املای عنوان یا فیلترها را تغییر بده و دوباره جست‌وجو کن.</p></div>{% endif %}
+  {% else %}<div class="empty-state compact"><span>⌕</span><h3>{% if api_pagination %}در این صفحه نتیجه‌ای مطابق فیلترها نیست. صفحه‌های دیگر را بررسی کن.{% else %}نتیجه‌ای پیدا نشد{% endif %}</h3><p>املای عنوان یا فیلترها را تغییر بده و دوباره جست‌وجو کن.</p></div>{% endif %}
   {% if api_pagination %}<nav class="pagination" aria-label="صفحه‌های نتایج">
-    {% if page > 1 %}<a class="button button-secondary" href="{{ url_for('search', q=query, type=selected_type, page=page - 1) }}">نتایج قبلی</a>{% endif %}
+    {% if page > 1 %}<a class="button button-secondary" href="{{ url_for('search', q=query, type=selected_type, year=year, genre=genre, min_rating=min_rating, page=page - 1) }}">نتایج قبلی</a>{% endif %}
     <span>صفحه‌ی {{ page }} از {{ total_pages }}</span>
-    {% if page < total_pages %}<a class="button button-secondary" href="{{ url_for('search', q=query, type=selected_type, page=page + 1) }}">نتایج بعدی</a>{% endif %}
+    {% if page < total_pages %}<a class="button button-secondary" href="{{ url_for('search', q=query, type=selected_type, year=year, genre=genre, min_rating=min_rating, page=page + 1) }}">نتایج بعدی</a>{% endif %}
   </nav>{% endif %}
 {% else %}<div class="empty-state compact"><span>⌕</span><h3>نام فیلم یا سریال را وارد کن</h3><p>با جست‌وجوی عنوان، اطلاعات و جزئیات آن را می‌بینی.</p></div>{% endif %}
 {% endblock %}

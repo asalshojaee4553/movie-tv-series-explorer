@@ -274,7 +274,7 @@ def create_app():
                 local = Movie.query.filter(Movie.title.ilike(f"%{query}%"))
                 if selected_type:
                     local = local.filter(Movie.media_type == selected_type)
-                results = [_movie_as_dict(movie) for movie in local.order_by(Movie.imdb_rating.desc()).limit(30).all()]
+                results = [_movie_as_dict(movie) for movie in local.order_by(Movie.imdb_rating.desc()).all()]
                 api_pagination = False
         elif filter_active:
             local = Movie.query
@@ -289,10 +289,10 @@ def create_app():
             results = [movie for movie in results if genre_filter in str(movie.get("genre", "")).casefold()]
         if min_rating is not None:
             results = [movie for movie in results if movie.get("imdb_rating") is not None and movie["imdb_rating"] >= min_rating]
-        if not api_pagination or year_filter or genre_filter or min_rating is not None:
+        if not api_pagination:
             total_results = len(results)
-        total_pages = max(1, (total_results + 9) // 10)
-        api_pagination = api_pagination and total_pages > 1 and not (year_filter or genre_filter or min_rating is not None)
+        total_pages = min(100, max(1, (total_results + 9) // 10))
+        api_pagination = api_pagination and total_pages > 1
         return render_template(
             "search.html",
             results=results,
